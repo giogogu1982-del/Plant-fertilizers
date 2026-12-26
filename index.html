@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grow Products Catalog</title>
+    <!-- FontAwesome აიქონებისთვის -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+GO:wght@300;400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --panel-bg: #ffffff;
+            --text-color: #2d3748;
+            --text-muted: #718096;
+            --border-color: #e2e8f0;
+            --primary-color: #2f855a;
+            --primary-light: #f0fff4;
+            --modal-bg: rgba(0, 0, 0, 0.5);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --transition: all 0.25s ease-in-out;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a202c;
+            --panel-bg: #2d3748;
+            --text-color: #f7fafc;
+            --text-muted: #a0aec0;
+            --border-color: #4a5568;
+            --primary-color: #48bb78;
+            --primary-light: #234e52;
+            --modal-bg: rgba(0, 0, 0, 0.7);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Fira GO', 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        header {
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .header-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .lang-selector {
+            display: flex;
+            gap: 5px;
+            background: var(--bg-color);
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .lang-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+
+        .lang-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .theme-toggle {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 40px auto 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ბრენდების სტილი */
+        .brand-wrapper {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .brand-header {
+            padding: 22px 25px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-color);
+            user-select: none;
+            transition: var(--transition);
+        }
+
+        .brand-header:hover {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .brand-header i {
+            transition: transform 0.3s ease;
+            color: var(--text-muted);
+        }
+
+        .brand-wrapper.active .brand-header i {
+            transform: rotate(180deg);
+            color: var(--primary-color);
+        }
+
+        /* პროდუქტების კონტეინერი (ჩამოსაშლელი) */
+        .products-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background-color: var(--panel-bg);
+            border-top: 0 solid var(--border-color);
+        }
+
+        .brand-wrapper.active .products-content {
+            max-height: 1000px; /* საკმარისი სიმაღლე შიგთავსისთვის */
+            border-top: 1px solid var(--border-color);
+            padding: 20px 25px;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .product-btn {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .product-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        /* მოდალური ფანჯარა (Popup) */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--modal-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            padding: 20px;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: var(--panel-bg);
+            border-radius: 16px;
+            max-width: 500px;
+            width: 100%;
+            padding: 30px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.25s ease;
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--text-color);
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            padding-right: 25px;
+        }
+
+        .modal-desc {
+            font-size: 15px;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .buttons-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <i class="fa-solid fa-leaf"></i>
+                <span id="nav-title">კატალოგი</span>
+            </div>
+            <div class="controls">
+                <div class="lang-selector">
+                    <button class="lang-btn active" onclick="setLanguage('ka')">KA</button>
+                    <button class="lang-btn" onclick="setLanguage('en')">EN</button>
+                    <button class="lang-btn" onclick="setLanguage('ru')">RU</button>
+                </div>
+                <button class="theme-toggle" onclick="toggleTheme()" id="theme-icon">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="catalog-container">
+        <!-- ბრენდები ჩაიტვირთება აქ დინამიურად -->
+    </main>
+
+    <!-- მოდალური ფანჯარა -->
+    <div class="modal" id="product-modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-title" id="modal-p-name">პროდუქტი</div>
+            <div class="modal-desc" id="modal-p-desc">აღწერა...</div>
+        </div>
+    </div>
+
+    <script>
+        // მონაცემთა ბაზა (თარგმანები)
+        const translations = {
+            ka: {
+                navTitle: "ნუტრიენტების კატალოგი",
+                plagron: {
+                    "Terra grow": "მაღალკონცენტრირებული მინერალური საბაზისო სასუქი, რომელიც სპეციალურად შექმნილია მცენარის ვეგეტაციის (ზრდის) ფაზისთვის. ის უზრუნველყოფს ოპტიმალურ კვებას ნიადაგში ზრდისას.",
+                    "Terra bloom": "მაღალკონცენტრირებული მინერალური საბაზისო სასუქი, რომელიც გამოიყენება ყვავილობის ფაზაში. ის ამარაგებს მცენარეს საჭირო ფოსფორითა და კალიუმით.",
+                    "Ph plus": "თხევადი pH რეგულატორი, რომელიც გამოიყენება მკვებავი ხსნარის მჟავიანობის (pH) ასამაღლებლად ოპტიმალურ ნიშნულამდე (5.5 - 6.5).",
+                    "Ph minus": "თხევადი pH რეგულატორი, რომელიც გამოიყენება მკვებავი ხსნარის მჟავიანობის (pH) დასაწევად. თავიდან აგაცილებთ საკვები ნივთიერებების ბლოკირებას.",
+                    "pk 13-14": "ბიომინერალური დანამატი, რომელიც შეიცავს სუფთა ფოსფორსა და კალიუმს მაღალი კონცენტრაციით. გამოიყენება ყვავილობის პიკის ფაზაში.",
+                    "lemon kick": "ორგანული (ლიმონმჟავაზე დამზადებული) pH რეგულატორი, რომელიც ბუნებრივი გზით წევს მკვებავი ხსნარის pH-ის დონეს. უსაფრთხოა მიკროფლორასთვის.",
+                    "Calmag pro": "კალციუმისა და მაგნიუმის იდეალური ბალანსი, რომელიც გამოიყენება რბილი, გაფილტრული (RO) ან დისტილირებული წყლის დეფექტების კომპენსირებისთვის.",
+                    "Sugar royal": "ძლიერი ორგანული სტიმულატორი ამინომჟავების ბაზაზე. ის აჩქარებს მცენარის ბუნებრივ ციკლს და ზრდის ფისისა და ტერპენების რაოდენობას.",
+                    "Hydro roots": "მაღალეფექტური ფესვების სტიმულატორი, რომელიც სპეციალურად შექმნილია ჰიდროპონიკური და სუბსტრატული სისტემებისთვის.",
+                    "power buds": "ყვავილობის აქსელერატორი (სტიმულატორი), რომელიც ზრდის ყვავილის კვირტების რაოდენობას და აჩქარებს თავად ყვავილობის პროცესის დაწყებას.",
+                    "green sensation": "პრემიუმ კლასის '4-ში 1' დანამატი, რომელიც აერთიანებს ყვავილობის სტიმულატორს, PK სასუქს, ფერმენტებსა და ნიადაგის გამაუმჯობესებელს."
+                },
+                advanced: {
+                    "rhino skin": "კალიუმის სილიკატის დანამატი, რომელიც აძლიერებს მცენარის უჯრედულ სტრუქტურას. ხდის ღეროებს უფრო მყარს და იცავს სტრესისგან.",
+                    "flawless finish": "სპეციალური გამოსარეცხი (Flushing) ფორმულა, რომელიც გამოიყენება მოსავლის აღებამდე ბოლო კვირას დაგროვილი მარილების მოსაშორებლად.",
+                    "sensi cal mag xtra": "გაუმჯობესებული კალციუმ-მაგნიუმის ფორმულა, რომელიც დამატებით გამდიდრებულია რკინით, ამინომჟავებითა და მიკროელემენტებით.",
+                    "voodoo juce": "სასარგებლო ბაქტერიების მძლავრი კომპლექსი, რომელიც აფართოებს ფესვთა სისტემას და ხდის საკვებს მარტივად ასათვისებელს.",
+                    "piranha": "სასარგებლო მიკორიზული და ტრიქოდერმას სოკოების კონცენტრატი. სიმბიოზში შედის ფესვებთან და ზრდის შთანთქმის ზედაპირს.",
+                    "bud ignator": "ყვავილობის ადრეული ფაზის სტიმულატორი. ის აიძულებს მცენარეს, რომ ღეროს გასწვრივ უფრო მეტი ყვავილოვანი კვანძი განავითაროს.",
+                    "bud factor x": "სპეციალური ბიო-სტიმულატორი, რომელიც ააქტიურებს მცენარის ბუნებრივ თავდაცვას. იწვევს ეთერზეთებისა და ფისის მაქსიმალურ გამომუშავებას.",
+                    "overdrive": "ყვავილობის გვიანი ფაზის (ბოლო კვირების) გამაძლიერებელი. ის აძლევს მცენარეს მეორე სუნთქვას და მატებს კვირტებს დამატებით წონას.",
+                    "tarantula": "უმაღლესი კონცენტრაციის მქონე სასარგებლო ბაქტერიების ნარევი, რომელიც იდეალურია ფესვების ზონის დასაცავად სტრესულ პირობებში.",
+                    "big bud": "მსოფლიოში ერთ-ერთი ყველაზე პოპულარული ყვავილობის სტიმულატორი. შეიცავს L-ამინომჟავებს, ფოსფორსა და კალიუმს ზუსტი პროპორციით.",
+                    "micro": "სამკომპონენტიანი (pH Perfect) საბაზისო სისტემის ნაწილი. შეიცავს მაღალი ხარისხის მიკროელემენტებს და pH-ის სტაბილიზატორებს.",
+                    "bloom": "სამკომპონენტიანი საბაზისო სისტემის ყვავილობის ნაწილი. ამარაგებს მცენარეს კალიუმით, ფოსფორითა და გოგირდით.",
+                    "grow": "სამკომპონენტიანი საბაზისო სისტემის ზრდის ნაწილი. უზრუნველყოფს მცენარეს აზოტითა და სხვა ელემენტებით ვეგეტაციის პერიოდში.",
+                    "b52": "QN ჯგუფის ვიტამინების, ჰუმინის მჟავებისა და წყალმცენარეების ექსტრაქტის მძლავრი ნაზავი. იცავს მცენარეს გარემო პირობების სტრესისგან."
+                },
+                canna: {
+                    "terra flores": "პროფესიონალური სრული საბაზისო სასუქი მცენარის ყვავილობის ფაზისთვის. სპეციალურად ფორმულირებულია ნიადაგსა და ტორფის სუბსტრატებისთვის.",
+                    "terra vega": "პროფესიონალური საბაზისო სასუქი ვეგეტაციის (ზრდის) პერიოდისთვის. მდიდარია პირდაპირ ასათვისებელი აზოტის ნაერთებით.",
+                    "calmag agent": "სპეციალური კონცენტრატი, რომელიც გამოიყენება რბილი ან ოსმოსური (RO) წყლის დასაკონდიცირებლად და კალციუმ-მაგნიუმის დასაბალანსებლად.",
+                    "rhizotonic": "მძლავრი, მცენარეული წარმოშობის ფესვების სტიმულატორი. ასტიმულირებს ფესვების ზრდას და იდეალურია დასტრესილი მცენარეებისთვის.",
+                    "coco": "ორკომპონენტიანი პროფესიონალური საბაზისო სასუქი (A + B ნაწილი), რომელიც შექმნილია სპეციალურად ქოქოსის სუბსტრატში მოსაყვანად.",
+                    "canna flush": "ეფექტური საშუალება სუბსტრატისა და მცენარის ქსოვილების ზედმეტი მარილებისგან გასაწმენდად ზედმეტი განოყიერების დროს.",
+                    "boost": "უმაღლესი ხარისხის ყვავილობის სტიმულატორი, რომელიც აუმჯობესებს ფოტოსინთეზს, მატებს წონას და აუმჯობესებს გემოვნურ თვისებებს.",
+                    "cannazim": "მაღალი ხარისხის ფერმენტული პროდუქტი. ის შლის მკვდარ ფესვებს, გარდაქმნის მათ შაქრებად და ტოვებს ადგილს ახალი ფესვებისთვის.",
+                    "pk 13-14": "სუფთა მინერალების (ფოსფორისა და კალიუმის) ნაზავი. ყვავილობის შუა პერიოდში დამატებისას მკვეთრად ზრდის კვირტების მასას.",
+                    "canna cure": "უნიკალური ფოთლოვანი მკვებავი და დამცავი საშუალება. ის ფოთოლზე ქმნის დამცავ ფენას, რომელიც ხელს უშლის მავნებლების განვითარებას."
+                },
+                cannaBio: {
+                    "Bio boost": "100% ორგანული ყვავილობის სტიმულატორი, მიღებული მცენარეული ექსტრაქტებისგან. აუმჯობესებს ნიადაგის მიკრობიოლოგიას.",
+                    "Bio vega": "სერტიფიცირებული ორგანული საბაზისო სასუქი ზრდის ფაზისთვის. დამზადებულია ბუნებრივი კომპონენტებისგან.",
+                    "bio rhizotonic": "100% ორგანული ფესვების სტიმულატორი ვიტამინების ფართო სპექტრით. ეხმარება მცენარეს სტრესის დაძლევაში."
+                },
+                roots: {
+                    "terp tea bloom": "მშრალი ნაზავი (ფხვნილი), რომელიც სპეციალურად შექმნილია ყვავილობის პერიოდში ტერპენების, ფისისა და არომატის მაქსიმიზაციისთვის.",
+                    "elemental": "კალციუმისა და მაგნიუმის მშრალი ორგანული დანამატი, მიღებული ბუნებრივი მინერალებისგან. ხელს უშლის დეფიციტს.",
+                    "terp tea bloom booster": "მაღალეფექტური ორგანული ყვავილობის გამაძლიერებელი ფხვნილი. მატებს მცენარეს დამატებით ენერგიას და ფოსფორს.",
+                    "super phos rock": "ბუნებრივი ფოსფორიტებისგან მიღებული ორგანული ფხვნილი. გადამწყვეტია ფესვების საწყისი განვითარებისთვის."
+                },
+                feeding: {
+                    "short flowering": "ერთკომპონენტიანი ფხვნილისებრი მინერალური სასუქი, რომელიც შექმნილია მოკლე ყვავილობის პერიოდის (8 კვირა) მქონე მცენარეებისთვის.",
+                    "booster": "ფხვნილისებრი დანამატი ყვავილობისთვის (PK + მაგნიუმი). სპეციალურად შექმნილია მოსავლიანობის სტიმულირებისთვის.",
+                    "grow": "მინერალური სასუქი ფხვნილის სახით, განკუთვნილი დედა-მცენარეების, კალმებისა და ვეგეტაციის ფაზაში მყოფი მცენარეებისთვის.",
+                    "hybrids": "სპეციალური ერთკომპონენტიანი ფორმულა იმ ჰიბრიდული მცენარეებისთვის, რომლებსაც აქვთ ყვავილობის საშუალო პერიოდი (8-10 კვირა)."
+                },
+                tripart: {
+                    "FloraGro": "სამკომპონენტიანი სისტემის ნაწილი, რომელიც ასტიმულირებს სტრუქტურულ და ფოთლოვან ზრდას ვეგეტაციის პერიოდში.",
+                    "FloraMicro": "სისტემის საფუძველი. ის ამარაგებს მცენარეს აუცილებელი მიკრო და სუბ-მიკროელემენტებითა და pH-ის სტაბილიზატორებით.",
+                    "FloraBloom": "უზრუნველყოფს მცენარეს ყვავილობისთვის საჭირო ფოსფორით, კალიუმითა და გოგირდით. ხელს უწყობს გიგანტური ყვავილედების ფორმირებას.",
+                    "Ripen": "ყვავილობის დასკვნითი ეტაპის საინჟინრო ხსნარი. მცენარეს აძლევს სიგნალს დამწიფებისკენ და აჩქარებს ციკლის დასრულებას."
+                },
+                general: {
+                    "Flora cleen": "უნიკალური სარეცხი საშუალება, რომელიც აშორებს სასუქების ნარჩენებს და მარილებს ჰიდროპონიკური სისტემებიდან, სუბსტრატებიდან და ნიადაგიდან."
+                }
+            },
+            en: {
+                navTitle: "Nutrient Catalog",
+                plagron: {
+                    "Terra grow": "Highly concentrated mineral base nutrient for the plant's vegetative phase. Ideal for soil cultivation, promoting strong root and foliage growth.",
+                    "Terra bloom": "Highly concentrated mineral base nutrient for the flowering phase. Supplies phosphorus and potassium for dense and heavy blooms.",
+                    "Ph plus": "Liquid pH regulator used to raise the pH value of the nutrient solution to the optimal range (5.5 - 6.5).",
+                    "Ph minus": "Liquid pH regulator used to lower the pH value, preventing nutrient lockout and ensuring optimal absorption.",
+                    "pk 13-14": "Bio-mineral additive providing pure phosphorus and potassium at high concentrations during the peak flowering stage.",
+                    "lemon kick": "Organic pH regulator based on citric acid. Safely lowers pH without harming the substrate's beneficial microflora.",
+                    "Calmag pro": "Perfect balance of Calcium and Magnesium to condition soft, RO, or distilled water, strengthening cell walls.",
+                    "Sugar royal": "Powerful amino-acid based organic stimulator that enhances resin, terpene development, and improves taste.",
+                    "Hydro roots": "Highly effective root stimulant specifically formulated for hydroponic and substrate cultivation systems.",
+                    "power buds": "Flowering accelerator that increases bud formation speed and ensures more compact and productive growth.",
+                    "green sensation": "Premium 4-in-1 booster combining a bloom stimulator, PK nutrient, enzymes, and a soil conditioner."
+                },
+                advanced: {
+                    "rhino skin": "Potassium silicate additive designed to reinforce plant cell structure, strengthening stems against physical stress.",
+                    "flawless finish": "Premium flushing formula used in the final week before harvest to purge accumulated chemical salts.",
+                    "sensi cal mag xtra": "Advanced Cal-Mag formula enriched with iron, micronutrients, and L-amino acids to prevent and fix deficiencies.",
+                    "voodoo juce": "Super-concentrated liquid root mass expander packed with beneficial microbes to increase root surface area.",
+                    "piranha": "Beneficial fungi blend containing mycorrhizae and trichoderma to shield roots from disease and maximize absorption.",
+                    "bud ignator": "Early-stage flowering stimulator that forces more bud sites along the stems for an overall higher yield.",
+                    "bud factor x": "Bio-stimulator that triggers the plant's natural defense mechanism, maximizing essential oil and resin output.",
+                    "overdrive": "Late-phase bloom booster designed to give plants a second wind during the final critical weeks of flowering.",
+                    "tarantula": "High-density beneficial bacteria blend engineered to protect the root zone under stressful environmental conditions.",
+                    "big bud": "World-famous bloom booster delivering targeted L-amino acids, phosphorus, and potassium for massive bud growth.",
+                    "micro": "Part of the 3-part pH Perfect base system. Contains high-quality chelated micronutrients and automatic pH stabilizers.",
+                    "bloom": "The flowering component of the 3-part system. Supplies vital potassium, phosphorus, and sulfur for bud production.",
+                    "grow": "The vegetative component of the 3-part system. Delivers precise nitrogen ratios for strong structural growth.",
+                    "b52": "Powerful blend of B-vitamins, humic acids, and kelp extract to minimize transplant shock and boost metabolism."
+                },
+                canna: {
+                    "terra flores": "Professional complete base nutrient for the flowering phase, specifically optimized for soil and peat mixes.",
+                    "terra vega": "Professional complete base nutrient for the vegetative phase, rich in directly absorbable nitrogen compounds.",
+                    "calmag agent": "Concentrate used to condition soft or RO water, raising the base EC to ensure proper calcium-magnesium balance.",
+                    "rhizotonic": "Powerful plant-based root stimulant that accelerates root development and helps stressed plants recover.",
+                    "coco": "Two-part professional base nutrient (A+B) designed explicitly for cultivation in coconut fiber substrates.",
+                    "canna flush": "Effective additive to clean substrates and plant tissues from excess salts during overfeeding or pre-harvest.",
+                    "boost": "Premium metabolism and flowering booster that improves photosynthesis, sugar production, and overall taste.",
+                    "cannazim": "High-quality enzyme product that breaks down dead roots into usable sugars, opening space for new root growth.",
+                    "pk 13-14": "Pure mineral phosphorus and potassium blend added during mid-flowering to significantly increase bud density.",
+                    "canna cure": "Unique foliar nutrient and protector that creates a clean layer shielding the plant from pests like mites and aphids."
+                },
+                cannaBio: {
+                    "Bio boost": "100% organic flowering stimulator derived from plant extracts. Enhances soil microbiology and fruit sweetness.",
+                    "Bio vega": "Certified organic base nutrient for the vegetative stage, formulated with natural components for healthy soil life.",
+                    "bio rhizotonic": "100% organic root stimulant packed with vitamins, assisting root expansion and stress relief in organic media."
+                },
+                roots: {
+                    "terp tea bloom": "Dry fertilizer blend crafted to maximize terpene and resin expression during the flowering phase.",
+                    "elemental": "Dry organic calcium and magnesium supplement derived from natural minerals to prevent nutrient imbalances.",
+                    "terp tea bloom booster": "Highly effective dry organic booster providing a targeted charge of energy and phosphorus for peak bloom.",
+                    "super phos rock": "Natural phosphate rock powder, crucial for initial root development and energy transfer during bloom."
+                },
+                feeding: {
+                    "short flowering": "One-part powder mineral fertilizer designed for plants with a short flowering time of 8 weeks or less.",
+                    "booster": "Powdered additive formulated with PK, magnesium, and micronutrients to stimulate mid-to-late flower mass.",
+                    "grow": "Mineral powder fertilizer engineered for mother plants, cuttings, and all vegetative growth stages.",
+                    "hybrids": "One-part powder nutrient specialized for hybrid strains with a mid-range flowering time of 8-10 weeks."
+                },
+                tripart: {
+                    "FloraGro": "Part of the 3-part system that stimulates structural and foliar growth during the vegetative phase.",
+                    "FloraMicro": "The foundation of the 3-part system. Provides essential micro and sub-micronutrients with pH stabilizers.",
+                    "FloraBloom": "Provides the required phosphorus, potassium, and magnesium ratios needed for massive bud and root formation.",
+                    "Ripen": "Late-stage solution giving plants a signal that life is ending, forcing them to accelerate ripening and optimize actives."
+                },
+                general: {
+                    "Flora cleen": "Unique flushing solution designed to break down fertilizer residue and accumulated salts in all hydro and soil media."
+                }
+            },
+            ru: {
+                navTitle: "Каталог Нутриентов",
+                plagron: {
+                    "Terra grow": "Высококонцентрированное минеральное базовое удобрение для фазы вегетации. Обеспечивает оптимальное питание в почве.",
+                    "Terra bloom": "Высококонцентрированное минеральное базовое удобрение для фазы цветения. Снабжает растение фосфором и калием.",
+                    "Ph plus": "Жидкий регулятор для повышения уровня pH питательного раствора до оптимального значения (5.5 - 6.5).",
+                    "Ph minus": "Жидкий регулятор для снижения уровня pH, предотвращающий блокировку питательных веществ.",
+                    "pk 13-14": "Биоминеральная добавка, содержащая чистый фосфор и калий в высокой концентрации. Применяется на пике цветения.",
+                    "lemon kick": "Органический регулятор pH на основе лимонной кислоты. Безопасно снижает pH, не повреждая микрофлору.",
+                    "Calmag pro": "Идеальный баланс кальция и магния для компенсации дефицита в мягкой, осмотической или дистиллированной воде.",
+                    "Sugar royal": "Мощный органический стимулятор на основе аминокислот. Ускоряет цикл и увеличивает выработку смолы и терпенов.",
+                    "Hydro roots": "Высокоэффективный стимулятор корней, специально разработанный для гидропонных и субстратных систем.",
+                    "power buds": "Ускоритель цветения, увеличивающий количество бутонов и ускоряющий начало процесса цветения.",
+                    "green sensation": "Премиальная добавка 4-в-1, объединяющая стимулятор цветения, ПК-удобрение, ферменты и улучшитель почвы."
+                },
+                advanced: {
+                    "rhino skin": "Добавка силиката калия, укрепляющая клеточную структуру растений, делая стебли прочнее и устойчивее к стрессу.",
+                    "flawless finish": "Специальная формула для промывки (Flushing) перед сбором урожая для очистки от накопившихся минеральных солей.",
+                    "sensi cal mag xtra": "Улучшенная формула кальция и магния, дополнительно обогащенная железом, аминокислотами и микроэлементами.",
+                    "voodoo juce": "Мощный комплекс полезных бактерий, расширяющий корневую систему и делающий элементы легкоусвояемыми.",
+                    "piranha": "Концентрат полезных микоризных грибов и триходермы. Защищает корни и увеличивает площадь впитывания.",
+                    "bud ignator": "Стимулятор ранней фазы цветения. Заставляет растение развивать больше цветочных узлов вдоль стебля.",
+                    "bud factor x": "Биостимулятор, активирующий естественную защиту растений, максимизируя выработку эфирных масел и смолы.",
+                    "overdrive": "Усилитель поздней фазы цветения (последних недель). Дает растению второе дыхание и увеличивает вес соцветий.",
+                    "tarantula": "Смесь полезных бактерий высшей концентрации для защиты корневой зоны в стрессовых условиях.",
+                    "big bud": "Один из самых популярных стимуляторов цветения в мире. Содержит L-аминокислоты, фосфор и калий в точных пропорциях.",
+                    "micro": "Часть 3-компонентной системы pH Perfect. Содержит высококачественные микроэлементы и стабилизаторы pH.",
+                    "bloom": "Компонент цветения 3-компонентной базовой системы. Обеспечивает калием, фосфором и серой для обильного цветения.",
+                    "grow": "Компонент роста 3-компонентной системы. Обеспечивает азотом для построения прочной структуры на вегетации.",
+                    "b52": "Мощная смесь витаминов группы B, гуминовых кислот и экстракта водорослей. Защищает от стресса при пересадке."
+                },
+                canna: {
+                    "terra flores": "Профессиональное комплексное базовое удобрение для фазы цветения в грунте и торфяных субстратах.",
+                    "terra vega": "Профессиональное базовое удобрение для периода вегетации. Богато легкоусвояемыми соединениями азота.",
+                    "calmag agent": "Специальный концентрат для подготовки мягкой или осмотической воды (повышения EC) и баланса кальция-магния.",
+                    "rhizotonic": "Мощный стимулятор корнеобразования растительного происхождения. Идеален для черенков и стрессующих растений.",
+                    "coco": "Двухкомпонентное базовое удобрение (часть А + В), разработанное специально для выращивания в кокосовом субстрате.",
+                    "canna flush": "Эффективное средство для очистки субстрата и тканей растений от избытка солей при перекорме или перед сбором.",
+                    "boost": "Стимулятор цветения премиум-класса, улучшающий фотосинтез, увеличивающий вес и улучшающий вкусовые качества.",
+                    "cannazim": "Высококачественный ферментный продукт. Разлагает мертвые корни, превращая их в сахара и освобождая место для новых.",
+                    "pk 13-14": "Смесь чистых минералов фосфора и калия. Добавление в середине цветения резко увеличивает массу бутонов.",
+                    "canna cure": "Уникальное средство для листовой подкормки и защиты. Создает защитный слой от вредителей (клещей, тли)."
+                },
+                cannaBio: {
+                    "Bio boost": "100% органический стимулятор цветения из растительных экстрактов. Улучшает микробиологию почвы.",
+                    "Bio vega": "Сертифицированное органическое базовое удобрение для фазы роста, созданное из натуральных компонентов.",
+                    "bio rhizotonic": "100% органический стимулятор корней с широким спектром витаминов. Помогает справиться со стрессом."
+                },
+                roots: {
+                    "terp tea bloom": "Сухая смесь (порошок), созданная для максимизации терпенов, смолы и аромата в период цветения.",
+                    "elemental": "Сухая органическая добавка кальция и магния из природных минералов. Предотвращает дефицит.",
+                    "terp tea bloom booster": "Эффективный сухой органический бустер цветения. Дает дополнительную энергию и фосфор.",
+                    "super phos rock": "Органический порошок из природного фосфорита. Ключевой элемент для начального развития корней."
+                },
+                feeding: {
+                    "short flowering": "Однокомпонентное порошковое минеральное удобрение для растений с коротким периодом цветения (8 недель и менее).",
+                    "booster": "Порошковая добавка для цветения (PK + магний). Специально разработана для стимуляции урожайности.",
+                    "grow": "Минеральное удобрение в виде порошка для материнских растений, черенков и вегетативной фазы.",
+                    "hybrids": "Специальная однокомпонентная формула для гибридных сортов со средним периодом цветения (8-10 недель)."
+                },
+                tripart: {
+                    "FloraGro": "Часть 3-компонентной системы, самостоятельно стимулирующая структурный рост в период вегетации.",
+                    "FloraMicro": "Основа системы. Обеспечивает растение необходимыми микроэлементами и стабилизаторами pH.",
+                    "FloraBloom": "Обеспечивает фосфором, калием и серой для цветения. Способствует формированию огромных соцветий.",
+                    "Ripen": "Раствор для финальной стадии цветения. Подает сигнал о завершении цикла, ускоряя созревание."
+                },
+                general: {
+                    "Flora cleen": "Уникальный очищающий раствор для удаления остатков удобрений и солей из гидропоники и любых субстратов."
+                }
+            }
+        };
+
+        let currentLang = 'ka';
+
+        const brandsData = [
+            { id: 'plagron', title: 'PLAGRON' },
+            { id: 'advanced', title: 'ADVANCED NUTRIENTS' },
+            { id: 'canna', title: 'CANNA' },
+            { id: 'cannaBio', title: 'CANNA BIO' },
+            { id: 'roots', title: 'ROOTS ORGANICS' },
+            { id: 'feeding', title: 'GREEN HOUSE FEEDING' },
+            { id: 'tripart', title: 'TERRA AQUATICA TRIPART' },
+            { id: 'general', title: 'GENERAL HYDROPONICS' }
+        ];
+
+        // კატალოგის და ბრენდების გენერირება
+        function renderCatalog() {
+            const container = document.getElementById('catalog-container');
+            document.getElementById('nav-title').textContent = translations[currentLang].navTitle;
+            
+            // ვინახავთ ინფორმაციას რომელი ბრენდი იყო გახსნილი, რათა ენის შეცვლისას არ დაიხუროს
+            const activeBrands = Array.from(document.querySelectorAll('.brand-wrapper.active')).map(el => el.dataset.id);
+            
+            container.innerHTML = '';
+
+            brandsData.forEach(brand => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'brand-wrapper';
+                wrapper.dataset.id = brand.id;
+                if (activeBrands.includes(brand.id)) {
+                    wrapper.classList.add('active');
+                }
+
+                const header = document.createElement('div');
+                header.className = 'brand-header';
+                header.innerHTML = `<span>${brand.title}</span><i class="fa-solid fa-chevron-down"></i>`;
+                header.onclick = () => toggleBrand(wrapper);
+
+                const content = document.createElement('div');
+                content.className = 'products-content';
+
+                const grid = document.createElement('div');
+                grid.className = 'buttons-grid';
+
+                const products = translations[currentLang][brand.id];
+                for (const name of Object.keys(products)) {
+                    const btn = document.createElement('button');
+                    btn.className = 'product-btn';
+                    btn.innerHTML = `<span>${name}</span> <i class="fa-solid fa-circle-info" style="font-size:12px; opacity:0.7;"></i>`;
+                    btn.onclick = () => openModal(name, products[name]);
+                    grid.appendChild(btn);
+                }
+
+                content.appendChild(grid);
+                wrapper.appendChild(header);
+                wrapper.appendChild(content);
+                container.appendChild(wrapper);
+            });
+        }
+
+        // ბრენდის ჩამონათვალის ჩამოშლა/დაკეცვა
+        function toggleBrand(wrapper) {
+            const isActive = wrapper.classList.contains('active');
+            // თუ გსურთ მხოლოდ ერთი ბრენდი იხსნებოდეს ერთდროულად, ჩართეთ შემდეგი 2 ხაზი:
+            // document.querySelectorAll('.brand-wrapper').forEach(el => el.classList.remove('active'));
+            // document.querySelectorAll('.products-content').forEach(el => el.style.maxHeight = null);
+
+            const content = wrapper.querySelector('.products-content');
+            if (!isActive) {
+                wrapper.classList.add('active');
+                content.style.maxHeight = content.scrollHeight + "px";
+            } else {
+                wrapper.classList.remove('active');
+                content.style.maxHeight = null;
+            }
+        }
+
+        // ენის შეცვლა
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            renderCatalog();
+            
+            // ხელახლა ვაკორექტირებთ გახსნილი სექციების სიმაღლეს ტექსტის შეცვლის შემდეგ
+            document.querySelectorAll('.brand-wrapper.active .products-content').forEach(content => {
+                content.style.maxHeight = content.scrollHeight + "px";
+            });
+        }
+
+        // თემის შეცვლა (Dark Mode)
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeIcon.innerHTML = '<i class="fa-solid fa-moon"></i>';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.innerHTML = '<i class="fa-solid fa-sun"></i>';
+            }
+        }
+
+        // მოდალური ფანჯრის ფუნქციები
+        function openModal(name, desc) {
+            document.getElementById('modal-p-name').textContent = name;
+            document.getElementById('modal-p-desc').textContent = desc;
+            document.getElementById('product-modal').classList.add('active');
+        }
+
+        function closeModal(event) {
+            document.getElementById('product-modal').classList.remove('active');
+        }
+
+        // პირველადი ინიციალიზაცია
+        renderCatalog();
+    </script>
+</body>
+</html>
